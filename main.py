@@ -62,6 +62,11 @@ EXPECTED_CHARS = 200
 # the count is a named fact, not a magic number scattered through gates.
 TEST_COUNT = 12
 
+# The twist is framed by exactly one em-dash pair: the bug is named
+# inside the dashes, not just mentioned. Two em dashes, one frame.
+EM_DASH = "\u2014"
+TWIST_FRAME = "\u2014 including the bug \u2014"
+
 # The three beats, each as a phrase that must appear in the line.
 ARC_BEATS = (
     "12 tests I wrote myself",  # setup: the agent authored its own tests
@@ -104,6 +109,10 @@ def check(entry):
     for word in ("certifies", "bug"):
         if word not in entry:
             failures.append("payoff word missing: %r" % word)
+    if entry.count(EM_DASH) != 2:
+        failures.append("em dashes %d, expected 2" % entry.count(EM_DASH))
+    if entry.count(TWIST_FRAME) != 1:
+        failures.append("twist frame missing: %r" % TWIST_FRAME)
     if not entry.endswith("."):
         failures.append("must end with a period")
     if not entry.endswith("correct behavior."):
