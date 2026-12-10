@@ -58,6 +58,10 @@ ENTRY = (
 EXPECTED_WORDS = 40
 EXPECTED_CHARS = 200
 
+# The agent authored this many tests from the code's current behaviour, so
+# the count is a named fact, not a magic number scattered through gates.
+TEST_COUNT = 12
+
 # The three beats, each as a phrase that must appear in the line.
 ARC_BEATS = (
     "12 tests I wrote myself",  # setup: the agent authored its own tests
@@ -93,8 +97,15 @@ def check(entry):
     for beat in ARC_BEATS:
         if beat not in entry:
             failures.append("arc beat missing: %r" % beat)
-    if entry.count("12") != 2:
-        failures.append("'12' must appear exactly twice")
+    if entry.count(str(TEST_COUNT)) != 2:
+        failures.append("'%s' must appear exactly twice" % TEST_COUNT)
+    if str(TEST_COUNT) not in entry:
+        failures.append("test count missing: %r" % TEST_COUNT)
+    for word in ("certifies", "bug"):
+        if word not in entry:
+            failures.append("payoff word missing: %r" % word)
+    if not entry.endswith("."):
+        failures.append("must end with a period")
     if not entry.endswith("correct behavior."):
         failures.append("must end with the punchline 'correct behavior.'")
     return failures
